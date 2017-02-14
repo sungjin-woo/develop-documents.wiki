@@ -95,3 +95,19 @@ Note
 메소드를 구현하지 않으면 스플릿뷰 컨트롤러가 제공하는 기본 동작에 따라 축소 및 확장 전환을 처리합니다.
 
 축소와 확장 전환을 관리하는데 사용하는 메서드에 대한 자세한 내용은 [UISplitViewControllerDelegate](https://developer.apple.com/reference/uikit/uisplitviewcontrollerdelegate)를 참조하십시오.
+
+## 자식 뷰컨트롤러에 대한 메시지 전달
+
+스플릿뷰컨트롤러는 응용 프로그램의 윈도우와 자식 뷰컨트롤러 사이에 삽입됩니다.
+결과적으로 자식 뷰컨트롤러에 대한 모든 메시지는 스플릿뷰컨트롤러를 통과하여야 합니다.
+이는 일번적으로 예상대로 작동하며, 메시지의 흐름은 상대적으로 직관적이여야 합니다.
+예를 들어, 뷰의 표시 및 사라짐 메시지는 해당 자식 뷰 컨트롤러가 실제로 화면에 나타날 때만 보내집니다.
+
+## 상태 보존
+
+iOS 6 이상에서, 스플릿뷰컨트롤러의 [restorationIdentifier](https://developer.apple.com/reference/uikit/uiviewcontroller/1621499-restorationidentifier) 속성에 값을 할당하면 고유한 유효한 복원 식별자가 있는 자식 뷰컨트롤러가 보존됩니다.
+다음 실행주기 동안 스플릿뷰컨트롤러는 보존된 뷰컨트롤러를 이전 상태로 복원합니다.
+스플릿뷰컨트롤러의 자식 뷰컨트롤러는 동일한 복원 식별자를 사용할 수 있습니다.
+스플릿뷰컨트롤러는 각 하위의 복구 경로가 고유한지 확인하기 위해 추가 정보를 자동으로 저장합니다.
+
+상태 보존 및 복원 작동 방식에 대한 자세한 내용은 [iOS 용 앱 프로그래밍 가이드](https://developer.apple.com/library/content/documentation/iPhone/Conceptual/iPhoneOSProgrammingGuide/Introduction/Introduction.html#//apple_ref/doc/uid/TP40007072)를 참조하십시오.
