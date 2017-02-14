@@ -59,7 +59,7 @@ Note
 
 [displayModeButtonItem](https://developer.apple.com/reference/uikit/uisplitviewcontroller/1623196-displaymodebuttonitem) 메서드는 앱의 사용자 인터페이스에 통합 할 수있는 표시 모드를 변경하기위한 특수 막대 버튼 항목을 반환합니다. 
 스플릿뷰컨트롤러는 이 항목의 동작 및 모양을 관리합니다. 인터페이스의 해당 네비게이션바나 툴바에 추가하면됩니다. 
-탭하면, 현재 디스플레이 모드를 스플릿뷰컨트롤러의 위임의 [targetDisplayModeForAction(in:)](targetDisplayModeForAction(in:)) 메서드에 의해 지정된 모드로 변경하라는 작업을 보냅니다. 
+탭하면, 현재 디스플레이 모드를 스플릿뷰컨트롤러의 위임의 [targetDisplayModeForAction(in:)](https://developer.apple.com/reference/uikit/uisplitviewcontrollerdelegate/1623192-targetdisplaymodeforaction) 메서드에 의해 지정된 모드로 변경하라는 작업을 보냅니다. 
 자동 표시 모드를 지정하면 (또는 위임 메서드를 전혀 구현하지 않은 경우) 스플릿뷰컨트롤러가 현재 사이즈 클래스(Size class)에 적합한 동작을 구현하게됩니다. 
 예를 들어 세로 방향의 iPad에서는 분할보기 컨트롤러가 숨김 모드와 오버레이 모드를 전환합니다. 
 제스처 기반 작업은 위임 메서드를 사용하여 사용할 디스플레이 모드를 결정합니다.
@@ -77,3 +77,21 @@ Note
 예를 들어 주 뷰컨트롤러가 네비게이션 컨트롤러인 소형(Compact) 환경에서 `showDetailViewController(_:sender:)` 호출은 보조 뷰컨트롤러를 대체하지 않습니다. 
 대신 주 네비게이션 컨트롤러는 뷰컨트롤러를 네비게이션 스택에 푸시합니다.
 
+## 스플릿뷰 인터페이스 축소 및 확장
+
+스플릿뷰컨트롤러는 사이즈 클래스가 가로 및 세로로 전환할 때 축소 및 확장 전환을 수행합니다.
+이러한 전환 중에 스플릿뷰컨트롤러는 자식 뷰컨트롤러를 표시하는 방법을 변경합니다.
+가로 레귤러에서 가로 컴팩트로 변경하는 경우, 스플릿뷰컨트롤러는 하나의 뷰컨트롤러를 다른 뷰컨트롤러로 축소합니다. 
+가로 컴팩트에서 가로 레귤러로 되돌아오면, 인터페이스가 다시 확장되어 표시 모드에 따라 자식보기 컨트롤러 중 하나 또는 둘 모두가 표시됩니다.
+
+축소된 인터페이스로 전환 할 때, 스플릿뷰컨트롤러는 위임과 함께 전환을 관리합니다.
+축소 전환이 끝나면, 스플릿뷰컨트롤러는 일반적으로 주 뷰컨트롤러의 콘텐츠만 표시합니다.
+위임에서 [primaryViewController(forCollapsing:)](https://developer.apple.com/reference/uikit/uisplitviewcontrollerdelegate/1623197-primaryviewcontroller) 메서드를 구현하여이 동작을 변경할 수 있습니다.
+이 방법을 사용하여 보조 뷰컨트롤러 또는 전혀 다른 뷰컨트롤러(가로 컴팩트 환경에서 더 잘 표시되는 컨트롤러)를 지정할 수 있습니다.
+뷰컨트롤러 및 뷰 계층을 추가로 조정하려는 경우 위임에서 [splitViewController(_:collapseSecondary:onto:)](https://developer.apple.com/reference/uikit/uisplitviewcontrollerdelegate/1623184-splitviewcontroller) 메서드를 구현할 수도 있습니다.
+
+확장 프로세스는 위임에게 어떤 뷰컨트롤러가 주 뷰컨트롤러가 되는지 지정하고, 위임에게 전환 자체를 수행할 기회를 제공하도록 요청하여 축소 프로세스를 되돌립니다.
+스플릿뷰 인터페이스를 축소하기 위한 위임 메소드를 구현하는 경우 해당 인터페이스를 확장하기 위해 [primaryViewController(forExpanding :)](https://developer.apple.com/reference/uikit/uisplitviewcontrollerdelegate/1623188-primaryviewcontroller) 및 [splitViewController(_:separateSecondaryFrom:)](splitViewController(_:separateSecondaryFrom:)) 메소드도 구현해야 합니다.
+메소드를 구현하지 않으면 스플릿뷰 컨트롤러가 제공하는 기본 동작에 따라 축소 및 확장 전환을 처리합니다.
+
+축소와 확장 전환을 관리하는데 사용하는 메서드에 대한 자세한 내용은 [UISplitViewControllerDelegate](https://developer.apple.com/reference/uikit/uisplitviewcontrollerdelegate)를 참조하십시오.
