@@ -59,7 +59,7 @@ Note
 
 [displayModeButtonItem](https://developer.apple.com/reference/uikit/uisplitviewcontroller/1623196-displaymodebuttonitem) 메서드는 앱의 사용자 인터페이스에 통합 할 수있는 표시 모드를 변경하기위한 특수 막대 버튼 항목을 반환합니다. 
 스플릿뷰컨트롤러는 이 항목의 동작 및 모양을 관리합니다. 인터페이스의 해당 네비게이션바나 툴바에 추가하면됩니다. 
-탭하면, 현재 디스플레이 모드를 스플릿뷰컨트롤러의 위임의 [targetDisplayModeForAction(in:)](targetDisplayModeForAction(in:)) 메서드에 의해 지정된 모드로 변경하라는 작업을 보냅니다. 
+탭하면, 현재 디스플레이 모드를 스플릿뷰컨트롤러의 위임의 [targetDisplayModeForAction(in:)](https://developer.apple.com/reference/uikit/uisplitviewcontrollerdelegate/1623192-targetdisplaymodeforaction) 메서드에 의해 지정된 모드로 변경하라는 작업을 보냅니다. 
 자동 표시 모드를 지정하면 (또는 위임 메서드를 전혀 구현하지 않은 경우) 스플릿뷰컨트롤러가 현재 크기 클래스(Size class)에 적합한 동작을 구현하게됩니다. 
 예를 들어 세로 방향의 iPad에서는 분할보기 컨트롤러가 숨김 모드와 오버레이 모드를 전환합니다. 
 제스처 기반 작업은 위임 메서드를 사용하여 사용할 디스플레이 모드를 결정합니다.
