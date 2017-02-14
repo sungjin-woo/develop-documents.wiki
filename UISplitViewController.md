@@ -24,8 +24,8 @@ Note
 >
 
 스플릿뷰컨트롤러는 사용 가능한 공간을 기준으로 하위 뷰 컨트롤러의 배열을 결정합니다.
-수평적 레귤러(Horizontally Regular) 환경에서 스플릿뷰컨트롤러는 가능할 때마다 뷰컨트롤러를 나란히 배치합니다.
-수평적 컴팩트(Horizontally compact) 환경에서 스플릿뷰컨트롤러는 처음에는 주 뷰컨트롤러를 표시하고, 필요에 따라 보조 뷰컨트롤러를 푸시/팝하는 네비게이션 컨트롤러와 같은 역할을 합니다. 
+가로 레귤러(Horizontally Regular) 환경에서 스플릿뷰컨트롤러는 가능할 때마다 뷰컨트롤러를 나란히 배치합니다.
+가로 컴팩트(Horizontally compact) 환경에서 스플릿뷰컨트롤러는 처음에는 주 뷰컨트롤러를 표시하고, 필요에 따라 보조 뷰컨트롤러를 푸시/팝하는 네비게이션 컨트롤러와 같은 역할을 합니다. 
 또한 [splitDirectionMode](https://developer.apple.com/reference/uikit/uisplitviewcontroller/1623170-preferreddisplaymode) 속성에 값을 할당하여, 특정 정렬을 선호하도록 스플릿뷰컨트롤러에 요청할 수 있습니다.
 
 화면에 표시 될 때 스플릿뷰컨트롤러는 [Delegation](https://developer.apple.com/library/content/documentation/General/Conceptual/DevPedia-CocoaCore/Delegation.html#//apple_ref/doc/uid/TP40008195-CH14) 객체와 함께 작동하여 자식 뷰컨트롤러의 프레젠테이션을 관리합니다. 
@@ -39,7 +39,7 @@ Note
 디스플레이 모드를 직접 설정하지 마십시오. 
 대신 [preferredDisplayMode](https://developer.apple.com/reference/uikit/uisplitviewcontroller/1623170-preferreddisplaymode) 속성을 사용하여 간접적으로 설정합니다. 
 스플릿뷰컨트롤러는 지정한 디스플레이 모드를 준수하기 위해 모든 노력을 기울이지만 공간 제약으로 인해 해당 모드를 시각적으로 수용하지 못할 수 있습니다. 
-예를 들어, 스플릿뷰컨트롤러는 수평적 컴팩트(Horizontally compact) 환경에서 자식 뷰컨트롤러를 나란히 표시 할 수 없습니다.
+예를 들어, 스플릿뷰컨트롤러는 가로 컴팩트(Horizontally compact) 환경에서 자식 뷰컨트롤러를 나란히 표시 할 수 없습니다.
 
 표 1은 사용 가능한 디스플레이 모드를 나열하고 뷰컨트롤러가 화면 상에 배열되는 방법을 설명합니다. 
 또한, 표에는 지정된 디스플레이 모드를 요청하는 데 사용하는 상수가 나열되어 있습니다.
@@ -52,3 +52,14 @@ Note
 | 숨김 | 보조 뷰컨트롤러가 화면에 표시되고 주 뷰컨트롤러가 화면에서 사라집니다.<br />주 컨트롤러를 표시하려면 모달로 표시하거나 표시 모드를 변경해야합니다.<br />이 모드는 [primaryHidden](https://developer.apple.com/reference/uikit/uisplitviewcontrollerdisplaymode/1623205-primaryhidden) 상수로 표시됩니다. |
 | 오버레이 | 보조 뷰컨트롤러는 화면 상에 있으며 주 뷰컨트롤러는 그 위에 레이어되어 있습니다.<br />이 모드에서 주 뷰컨트롤러는 보조 뷰컨트롤러를 부분적으로 가립니다.<br />이 모드는 [primaryOverlay](https://developer.apple.com/reference/uikit/uisplitviewcontrollerdisplaymode/1623195-primaryoverlay) 상수로 표시됩니다. |
 
+선호하는 디스플레이 모드를 설정하면, 스플릿뷰컨트롤러가 자체적으로 업데이트되고 실제 디스플레이 모드를 [displayMode](https://developer.apple.com/reference/uikit/uisplitviewcontroller/1623194-displaymode) 속성에 반영합니다.
+원하는 디스플레이 모드를 언제든지 변경할 수 있으며, 스플릿뷰컨트롤러가 그에 따라 자동으로 조정됩니다. 
+스플릿뷰컨트롤러는 또한 사용자가 스와이프를 사용하여 표시 모드를 변경할 수있는 제스처레코그나이져를 내장하고 있습니다. 
+[presentWithGesture](https://developer.apple.com/reference/uikit/uisplitviewcontroller/1623171-presentswithgesture) 속성을 거짓으로 설정하여이 제스처레코그나이져를 표시하지 않을 수 있습니다.
+
+[displayModeButtonItem](https://developer.apple.com/reference/uikit/uisplitviewcontroller/1623196-displaymodebuttonitem) 메서드는 앱의 사용자 인터페이스에 통합 할 수있는 표시 모드를 변경하기위한 특수 막대 버튼 항목을 반환합니다. 
+스플릿뷰컨트롤러는 이 항목의 동작 및 모양을 관리합니다. 인터페이스의 해당 네비게이션바나 툴바에 추가하면됩니다. 
+탭하면, 현재 디스플레이 모드를 스플릿뷰컨트롤러의 위임의 [targetDisplayModeForAction(in:)](targetDisplayModeForAction(in:)) 메서드에 의해 지정된 모드로 변경하라는 작업을 보냅니다. 
+자동 표시 모드를 지정하면 (또는 위임 메서드를 전혀 구현하지 않은 경우) 스플릿뷰컨트롤러가 현재 크기 클래스(Size class)에 적합한 동작을 구현하게됩니다. 
+예를 들어 세로 방향의 iPad에서는 분할보기 컨트롤러가 숨김 모드와 오버레이 모드를 전환합니다. 
+제스처 기반 작업은 위임 메서드를 사용하여 사용할 디스플레이 모드를 결정합니다.
