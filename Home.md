@@ -2,4 +2,4 @@
 
 ## iOS
 
-- [UISplitViewController]
+- [UISplitViewController](UISplitViewController)
