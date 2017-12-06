@@ -125,3 +125,163 @@ center.requestAuthorization(options: [.alert, .sound]) { (granted, error) in
 > 노트<br>
 사용자는 시스템 설정을 사용하여 언제든지 앱의 승인 된 상호 작용 유형을 변경할 수 있습니다. <br>
 사용할 수있는 상호 작용의 유형을 정확하게 결정하려면 `UNUserNotificationCenter`의 [getNotificationSettingsWithCompletionHandler:](https://developer.apple.com/documentation/usernotifications/unusernotificationcenter/1649524-getnotificationsettings) 메소드를 호출하십시오.
+
+### 범주 및 실행 가능 알림 구성
+
+실행 가능한 알림을 사용하면 알림에 대한 응답으로 관련 작업을 쉽고 빠르게 수행 할 수 있습니다. <br>
+사용자가 강제로 앱을 실행하는 대신 실행 가능한 알림을 위한 인터페이스는 사용자가 탭할 수 있는 맞춤 동작 버튼을 표시합니다. <br>
+탭하면 각 버튼이 알림 인터페이스를 닫고 선택한 작업을 앱으로 전달하여 즉각적인 처리가 가능하도록합니다. <br>
+앱에 작업을 전달하면 사용자가 작업을 수행하기 위해 앱에서 더 이상 탐색 할 필요가 없어 시간을 절약 할 수 있습니다.
+
+앱은 실행 가능한 알림을 명시 적으로 추가해야합니다. <br>
+실행시 앱은 앱에서 보내는 알림 유형을 정의하는 하나 이상의 카테고리를 등록해야합니다. <br>
+각 카테고리와 관련하여 해당 유형의 알림이 전달 될 때 사용자가 수행 할 수있는 작업이 있습니다. <br>
+실제로 표시되는 동작의 수는 알림이 표시되는 방법과 위치에 따라 다르지만 각 범주에는 연결된 네 개의 동작이 포함될 수 있습니다. <br>
+예를 들어, 배너는 두 가지 동작만 표시합니다.
+
+> 노트<br>
+실행 가능한 알림은 iOS 및 watchOS에서만 지원됩니다.
+
+#### 앱 알림 카테고리 등록하기
+
+카테고리는 앱이 지원하는 알림 유형을 정의하고 알림을 표시 할 방식을 시스템과 통신합니다. <br>
+범주를 사용하여 사용자 지정 작업을 알림과 연결하고 해당 유형의 알림을 처리하는 방법에 대한 옵션을 지정할 수 있습니다. <br>
+예를 들어 카테고리 옵션을 사용하여 알림을 CarPlay 환경에 표시 할 수 있는지 여부를 지정합니다.
+
+시작시 공유 [UNUserNotificationCenter](https://developer.apple.com/documentation/usernotifications/unusernotificationcenter) 객체의 [setNotificationCategories:](https://developer.apple.com/documentation/usernotifications/unusernotificationcenter/1649512-setnotificationcategories) 메소드를 사용하여 모든 앱 카테고리를 한꺼번에 등록합니다. <br>
+이 메서드를 호출하기 전에 하나 이상의 [UNNotificationCategory](https://developer.apple.com/documentation/usernotifications/unnotificationcategory) 클래스 인스턴스를 만들고 해당 형식의 알림을 표시 할 때 사용할 범주 이름과 옵션을 지정합니다. 카테고리 이름은 앱 내부에 있으며 사용자가 본 적이 없습니다. <br>
+알림을 예약 할 때 알림의 페이로드에 범주 이름을 포함시켜 시스템이 옵션을 검색하고 알림을 표시하는 데 사용합니다.
+
+Listing 2-2는 간단한 [UNNotificationCategory](https://developer.apple.com/documentation/usernotifications/unnotificationcategory) 객체를 생성하고 이를 시스템에 등록하는 방법을 보여준다. <br>
+이 카테고리는 이름이 "GENERAL"이며 사용자가 다른 조치를 취하지 않고 알림 인터페이스를 닫을 때 시스템이 앱에 알리도록하는 맞춤 해제 액션 옵션으로 구성됩니다.
+
+Listing 2-2 알림 카테고리 만들기 및 등록
+
+```objective-c
+UNNotificationCategory* generalCategory = [UNNotificationCategory
+     categoryWithIdentifier:@"GENERAL"
+     actions:@[]
+     intentIdentifiers:@[]
+     options:UNNotificationCategoryOptionCustomDismissAction];
+ 
+// Register the notification categories.
+UNUserNotificationCenter* center = [UNUserNotificationCenter currentNotificationCenter];
+[center setNotificationCategories:[NSSet setWithObjects:generalCategory, nil]];
+```
+
+```swift
+let generalCategory = UNNotificationCategory(identifier: "GENERAL",
+                                             actions: [],
+                                             intentIdentifiers: [],
+                                             options: .customDismissAction)
+ 
+// Register the category.
+let center = UNUserNotificationCenter.current()
+center.setNotificationCategories([generalCategory])
+```
+
+앱에서 예약하는 모든 알림에 범주를 지정할 필요는 없습니다. <br>
+그러나 범주를 포함하지 않으면 사용자 지정 작업이나 구성 옵션없이 알림이 표시됩니다.
+
+#### 사용자 지정 작업을 범주에 추가
+
+등록한 각 범주에는 최대 네 개의 사용자 지정 작업이 포함될 수 있습니다. <br>
+카테고리에 사용자 정의 액션이 포함되어 있으면 시스템은 사용자 정의 액션 중 하나의 제목을 가진 버튼을 알림 인터페이스에 추가합니다. <br>
+사용자가 맞춤 동작 중 하나를 탭하면 시스템은 해당 액션 식별자를 앱에 전송하여 필요에 따라 앱을 실행합니다.
+
+사용자 지정 작업을 정의하려면 [UNNotificationAction](https://developer.apple.com/documentation/usernotifications/unnotificationaction) 개체를 만들어 범주 개체 중 하나에 추가합니다. <br>
+각 액션에는 해당 버튼의 제목 문자열과 버튼을 표시하고 관련 작업을 처리하는 방법에 대한 옵션이 있습니다. <br>
+사용자가 작업을 선택하면 시스템은 작업의 식별자 문자열을 앱에 제공하고,이 식별자 문자열을 사용하여 수행 할 작업을 식별합니다. <br>
+Listing 2-3 은 두 개의 사용자 지정 작업이 포함 된 새 범주를 추가하여 Listing 2-2의 예를 확장합니다.
+
+Listing 2-3 카테고리에 대한 사용자 정의 액션 정의하기
+
+```objective-c
+UNNotificationCategory* generalCategory = [UNNotificationCategory
+      categoryWithIdentifier:@"GENERAL"
+      actions:@[]
+      intentIdentifiers:@[]
+      options:UNNotificationCategoryOptionCustomDismissAction];
+ 
+// Create the custom actions for expired timer notifications.
+UNNotificationAction* snoozeAction = [UNNotificationAction
+      actionWithIdentifier:@"SNOOZE_ACTION"
+      title:@"Snooze"
+      options:UNNotificationActionOptionNone];
+ 
+UNNotificationAction* stopAction = [UNNotificationAction
+      actionWithIdentifier:@"STOP_ACTION"
+      title:@"Stop"
+      options:UNNotificationActionOptionForeground];
+ 
+// Create the category with the custom actions.
+UNNotificationCategory* expiredCategory = [UNNotificationCategory
+      categoryWithIdentifier:@"TIMER_EXPIRED"
+      actions:@[snoozeAction, stopAction]
+      intentIdentifiers:@[]
+      options:UNNotificationCategoryOptionNone];
+ 
+// Register the notification categories.
+UNUserNotificationCenter* center = [UNUserNotificationCenter currentNotificationCenter];
+[center setNotificationCategories:[NSSet setWithObjects:generalCategory, expiredCategory,
+      nil]];
+```
+
+```swift
+let generalCategory = UNNotificationCategory(identifier: "GENERAL",
+                                             actions: [],
+                                             intentIdentifiers: [],
+                                             options: .customDismissAction)
+ 
+// Create the custom actions for the TIMER_EXPIRED category.
+let snoozeAction = UNNotificationAction(identifier: "SNOOZE_ACTION",
+                                        title: "Snooze",
+                                        options: UNNotificationActionOptions(rawValue: 0))
+let stopAction = UNNotificationAction(identifier: "STOP_ACTION",
+                                      title: "Stop",
+                                      options: .foreground)
+ 
+let expiredCategory = UNNotificationCategory(identifier: "TIMER_EXPIRED",
+                                             actions: [snoozeAction, stopAction],
+                                             intentIdentifiers: [],
+                                             options: UNNotificationCategoryOptions(rawValue: 0))
+ 
+// Register the notification categories.
+let center = UNUserNotificationCenter.current()
+center.setNotificationCategories([generalCategory, expiredCategory])
+```
+
+각 범주에 대해 최대 네 개의 사용자 지정 동작을 지정할 수 있지만 일부 상황에서는 처음 두 동작 만 표시 할 수 있습니다. <br>
+예를 들어, 배너에 알림을 표시 할 때 시스템에서 두 가지 동작 만 표시합니다. <br>
+[UNNotificationCategory](https://developer.apple.com/documentation/usernotifications/unnotificationcategory) 개체를 초기화 할 때는 항상 가장 관련있는 작업이 배열에서 먼저 수행되도록 작업 배열을 구성하십시오.
+
+[UNTextInputNotificationAction](https://developer.apple.com/documentation/usernotifications/untextinputnotificationaction) 클래스를 사용하여 작업을 구성하면 시스템에서 사용자가 알림 응답의 일부로 텍스트를 입력 할 수 있는 방법을 제공합니다. <br>
+텍스트 입력 동작은 사용자로부터 자유 형식 텍스트를 수집하는 데 유용합니다. <br>
+예를 들어 메시지 앱을 사용하면 사용자가 메시지에 맞춤 응답을 제공 할 수 있습니다. <br>
+처리할 텍스트 입력 작업이 앱에 전달되면 시스템은 사용자 응답을 [UNTextInputNotificationResponse](https://developer.apple.com/documentation/usernotifications/untextinputnotificationresponse) 객체에 패키지화합니다.
+
+사용자 지정 동작 선택 처리 방법에 대한 자세한 내용은 [사용자 지정 동작 선택에 응답](https://developer.apple.com/library/content/documentation/NetworkingInternet/Conceptual/RemoteNotificationsPG/SchedulingandHandlingLocalNotifications.html#//apple_ref/doc/uid/TP40008194-CH5-SW2)을 참조하십시오.
+
+### 사용자 지정 경고 사운드 준비
+
+로컬 및 원격 알림은 알림이 배달 될 때 재생할 사용자 지정 알림 소리를 지정할 수 있습니다. <br>
+aiff, wav 또는 caf 파일로 오디오 데이터를 패키지화 할 수 있습니다. <br>
+시스템 사운드 기능으로 재생되므로 사용자 지정 사운드는 다음 오디오 데이터 형식 중 하나여야 합니다.
+
+- 선형 PCM
+- MA4 (IMA / ADPCM)
+- μLaw
+- aLaw
+
+앱 번들이나 앱의 컨테이너 디렉토리에 있는 라이브러리/사운드 폴더에 맞춤 사운드 파일을 저장하십시오. <br>
+사용자 정의 사운드는 재생할 때 30초 미만이어야 합니다. <br>
+사용자 지정 사운드가이 한계를 초과하면 기본 시스템 사운드가 대신 재생됩니다.
+
+`afconvert` 도구를 사용하여 사운드를 변환 할 수 있습니다. 
+예를 들어, 16 비트 선형 PCM 시스템 사운드 `Submarine.aiff`를 `CAF` 파일의 `IMA4` 오디오로 변환하려면 터미널 응용 프로그램에서 다음 명령을 사용하십시오.
+
+```
+afconvert /System/Library/Sounds/Submarine.aiff ~ / Desktop / sub.caf -d ima4 -f caff -v
+```
+
+사운드 파일을 알림과 연결하는 방법에 대한 자세한 내용은 [알림 내용에 사운드 추가](https://developer.apple.com/library/content/documentation/NetworkingInternet/Conceptual/RemoteNotificationsPG/SchedulingandHandlingLocalNotifications.html#//apple_ref/doc/uid/TP40008194-CH5-SW3)를 참조하십시오.
