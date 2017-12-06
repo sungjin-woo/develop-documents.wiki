@@ -285,3 +285,22 @@ afconvert /System/Library/Sounds/Submarine.aiff ~ / Desktop / sub.caf -d ima4 -f
 ```
 
 사운드 파일을 알림과 연결하는 방법에 대한 자세한 내용은 [알림 내용에 사운드 추가](https://developer.apple.com/library/content/documentation/NetworkingInternet/Conceptual/RemoteNotificationsPG/SchedulingandHandlingLocalNotifications.html#//apple_ref/doc/uid/TP40008194-CH5-SW3)를 참조하십시오.
+
+### 앱 알림 설정 관리
+
+사용자는 언제든지 앱의 알림 설정을 변경할 수 있으므로 공유 `UNUserNotificationCenter` 객체의 [getNotificationSettingsWithCompletionHandler:](https://developer.apple.com/documentation/usernotifications/unusernotificationcenter/1649524-getnotificationsettings) 메소드를 사용하여 언제든지 앱의 승인 상태를 확인할 수 있습니다. <br>
+이 메소드는 `UNNotificationSettings` 객체를 반환합니다.<br>
+이 객체는 앱의 현재 승인 상태와 현재 알림 환경을 반영합니다.
+
+[UNNotificationSettings](https://developer.apple.com/documentation/usernotifications/unnotificationsettings) 개체의 정보를 사용하여 앱의 알림 관련 코드를 조정하십시오. <br>
+앱의 알림, 배지 및 사운드 권한 설정을 공급자에게 전달하여 모든 원격 알림 페이로드에 포함 된 옵션을 조정할 수 있습니다. <br>
+공급자는 배포 및 관리하고 APNs를 사용하도록 구성된 서버이며 공급자에 대한 자세한 내용은 [APNs 개요](https://developer.apple.com/library/content/documentation/NetworkingInternet/Conceptual/RemoteNotificationsPG/APNSOverview.html#//apple_ref/doc/uid/TP40008194-CH8-SW1)를 참조하십시오. <br>
+다른 설정을 사용하여 알림을 예약하고 구성하는 방법을 조정할 수 있습니다. <br>
+사용 가능한 설정에 대한 자세한 내용은 [UNNotificationSettings 클래스 참조](https://developer.apple.com/documentation/usernotifications/unnotificationsettings)를 참조하십시오.
+
+### 전달 된 알림 관리
+
+응용 프로그램이나 사용자가 로컬 및 원격 알림을 직접 처리하지 않으면 나중에 알림을 볼 수 있도록 알림 센터에 알림이 표시됩니다. <br>
+공유 `UNUserNotificationCenter` 개체의 [getDeliveredNotificationsWithCompletionHandler:](https://developer.apple.com/documentation/usernotifications/unusernotificationcenter/1649520-getdeliverednotifications) 메서드를 사용하여 알림 센터에 여전히 표시되는 알림 목록을 가져옵니다.<br>
+오래된 알림이 사용자에게 표시되어서는 안되는 것을 발견하면 [removeDeliveredNotificationsWithIdentifiers:](https://developer.apple.com/documentation/usernotifications/unusernotificationcenter/1649500-removedeliverednotificationswith) 메소드를 사용하여 알림을 제거 할 수 있습니다.
+
