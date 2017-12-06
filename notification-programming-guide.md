@@ -70,8 +70,8 @@ iOS, tvOS 및 watchOS의 앱이 항상 실행되고있는 것은 아니기 때�
 
 <img src="https://developer.apple.com/library/content/documentation/NetworkingInternet/Conceptual/RemoteNotificationsPG/Art/badged_app_2x.png" width="60px" height="60px">
 
-항상 로컬 및 원격 통지를 사용하여 사용자를 성가 시게하지 마십시오. <br>
-이 시스템을 통해 사용자는 앱별로 알림, 소리 및 배지의 표시를 사용 또는 사용 중지 할 수 있습니다. <br>
-알림이 앱에 전달 될 수도 있지만 시스템은 현재 사용 가능한 옵션으로 만 사용자에게 알립니다. <br>
+항상 로컬 및 원격 통지를 사용하여 사용자를 성가시게 하지 마십시오. <br>
+이 시스템을 통해 사용자는 앱별로 알림, 소리 및 배지의 표시를 사용 또는 사용 중지할 수 있습니다. <br>
+알림이 앱에 전달 될 수도 있지만 시스템은 현재 사용 가능한 옵션으로만 사용자에게 알립니다. <br>
 사용자가 알림을 모두 사용 중지하면 APN은 앱의 알림을 사용자의 기기에 전달하지 않으며 로컬 알림 일정은 항상 실패합니다.
 
