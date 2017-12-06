@@ -63,13 +63,12 @@ iOS, tvOS 및 watchOS의 앱이 항상 실행되고있는 것은 아니기 때�
 
 알리미를 사용하면 메시지를 사용자에게 직접 표시 할 수 있지만 배지와 소리의 의미는 앱에 따라 다릅니다. <br>
 다른 소리를 사용하여 메시지 도착 또는 작업 완료와 같은 특정 유형의 이벤트를 전달할 수 있습니다. <br>
-배지는 항상 숫자 값을 포함하며 일반적으로 사용자의 관심을 기다리고있는 항목의 수를 나타내는 데 사용됩니다. 
-
+배지는 항상 숫자 값을 포함하며 일반적으로 사용자의 관심을 기다리고있는 항목의 수를 나타내는 데 사용됩니다. <br>
 그림 1-1은 iOS 앱의 아이콘에 배지를 배치 한 모습입니다.
 
 그림 1-1 배지 번호가있는 응용 프로그램 아이콘 (iOS)
 
-<img src="https://developer.apple.com/library/content/documentation/NetworkingInternet/Conceptual/RemoteNotificationsPG/Art/badged_app_2x.png" width="12px" height="14px">
+<center><img src="https://developer.apple.com/library/content/documentation/NetworkingInternet/Conceptual/RemoteNotificationsPG/Art/badged_app_2x.png" width="36px" height="42px"></center>
 
 항상 로컬 및 원격 통지를 사용하여 사용자를 성가 시게하지 마십시오. <br>
 이 시스템을 통해 사용자는 앱별로 알림, 소리 및 배지의 표시를 사용 또는 사용 중지 할 수 있습니다. <br>
