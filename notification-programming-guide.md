@@ -75,3 +75,53 @@ iOS, tvOS 및 watchOS의 앱이 항상 실행되고있는 것은 아니기 때�
 알림이 앱에 전달 될 수도 있지만 시스템은 현재 사용 가능한 옵션으로만 사용자에게 알립니다. <br>
 사용자가 알림을 모두 사용 중지하면 APN은 앱의 알림을 사용자의 기기에 전달하지 않으며 로컬 알림 일정은 항상 실패합니다.
 
+## [앱 알림 지원 관리](https://developer.apple.com/library/content/documentation/NetworkingInternet/Conceptual/RemoteNotificationsPG/SupportingNotificationsinYourApp.html#//apple_ref/doc/uid/TP40008194-CH4-SW1)
+
+앱은 실행시 로컬 및 원격 알림을 지원하도록 구성되어야합니다.<br>
+특히 다음 중 하나를 수행하는 경우 앱을 미리 구성해야합니다.
+
+- 도착 알림에 대한 응답으로 알림, 재생 사운드 또는 배지 아이콘을 표시합니다.
+- 사용자 지정 작업 단추를 알림과 함께 표시합니다.
+
+일반적으로 응용 프로그램이 시작되기 전에 모든 구성을 수행합니다. <br>
+iOS 및 tvOS에서 이는 `UIApplication` 대리인의 [application:didFinishLaunchingWithOptions:](application:didFinishLaunchingWithOptions:) 메소드보다 늦지 않게 알림 지원을 구성하는 것을 의미합니다. <br>
+watchOS에서 `WKExtension` 대리인의 [applicationDidFinishLaunching](https://developer.apple.com/documentation/watchkit/wkextensiondelegate/1628241-applicationdidfinishlaunching) 메소드보다 늦게 지원을 구성하십시오. 
+나중에이 구성을 수행 할 수 있지만이 구성이 완료 될 때까지 앱을 대상으로하는 로컬 또는 원격 알림을 예약하지 않아야 합니다.
+
+원격 알림을 지원하는 앱에는 [원격 알림 지원 구성](https://developer.apple.com/library/content/documentation/NetworkingInternet/Conceptual/RemoteNotificationsPG/HandlingRemoteNotifications.html#//apple_ref/doc/uid/TP40008194-CH6-SW1)에 설명된 추가 구성이 필요합니다.
+
+### 사용자와 상호 작용할 권한 요청
+
+iOS, tvOS 및 watchOS에서 앱은 들어오는 알림에 대한 응답으로 알림을 표시하거나 소리를 재생하거나 앱 아이콘에 배지 할 수있는 권한이 있어야 합니다. <br>
+요청 권한 부여는 사용자 상호 작용을 제어하여 사용자의 요청을 허용하거나 거부할 수 있습니다. <br>
+또한 사용자는 나중에 시스템 설정에서 앱의 인증 설정을 변경할 수 있습니다.
+
+권한을 요청하려면 공유 `UNUserNotificationCenter` 오브젝트의 [requestAuthorizationWithOptions:completionHandler:](https://developer.apple.com/documentation/usernotifications/unusernotificationcenter/1649527-requestauthorizationwithoptions) 메소드를 호출하십시오. <br>
+요청된 모든 상호 작용 유형에 대해 앱이 승인 된 경우 시스템은 부여된 매개 변수를 `YES`로 설정하여 완료 핸들러 블록을 호출합니다.<br> 
+하나 이상의 상호 작용 유형이 허용되지 않으면 매개 변수는 `NO`입니다. <br>
+Listing 2-1은 사운드를 재생하고 경고를 표시하는 권한을 요청하는 방법을 보여줍니다. <br>
+완료 핸들러 블록을 사용하여 상호 작용 유형이 부여되었는지 또는 거부되었는지에 따라 앱의 동작을 업데이트하십시오.
+
+Listing 2-1 사용자 상호 작용에 대한 승인 요청
+
+```objective-c
+UNUserNotificationCenter* center = [UNUserNotificationCenter currentNotificationCenter];
+[center requestAuthorizationWithOptions:(UNAuthorizationOptionAlert + UNAuthorizationOptionSound)
+   completionHandler:^(BOOL granted, NSError * _Nullable error) {
+      // Enable or disable features based on authorization.
+}];
+```
+
+```swift
+let center = UNUserNotificationCenter.current()
+center.requestAuthorization(options: [.alert, .sound]) { (granted, error) in
+    // Enable or disable features based on authorization.
+}
+```
+
+앱이 처음 실행되고 [requestAuthorizationWithOptions:completionHandler:](https://developer.apple.com/documentation/usernotifications/unusernotificationcenter/1649527-requestauthorizationwithoptions) 메소드를 호출하면 요청 된 상호 작용을 허용하거나 거부하라는 메시지가 표시됩니다. <br>
+시스템이 사용자 응답을 저장하기 때문에 후속 실행 중에이 메소드를 호출해도 사용자에게 다시 묻지 않습니다.
+
+> 노트<br>
+사용자는 시스템 설정을 사용하여 언제든지 앱의 승인 된 상호 작용 유형을 변경할 수 있습니다. <br>
+사용할 수있는 상호 작용의 유형을 정확하게 결정하려면 `UNUserNotificationCenter`의 [getNotificationSettingsWithCompletionHandler:](https://developer.apple.com/documentation/usernotifications/unusernotificationcenter/1649524-getnotificationsettings) 메소드를 호출하십시오.
